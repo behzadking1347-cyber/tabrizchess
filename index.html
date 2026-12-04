@@ -8,7 +8,7 @@
   <title>شطرنج تبریز | آموزش، تحلیل و معمای روز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,7 +27,8 @@
       </a>
       <nav class="main-nav" aria-label="ناوبری اصلی">
         <a class="active" href="#top">خانه</a>
-        <a href="#articles">نوشته‌ها</a>
+        <a href="#articles">مقالات</a>
+        <a href="#archive">آرشیو</a>
         <a href="#puzzle">معمای روز</a>
         <a href="#about">درباره وبلاگ</a>
       </nav>
@@ -111,6 +112,25 @@
             <a class="mini-arrow" href="#puzzle" aria-label="خواندن نوشته">↗</a>
           </article>
         </div>
+
+        <section class="article-library" aria-labelledby="library-title">
+          <div class="library-heading"><div><span class="section-kicker">کتابخانه شطرنج</span><h2 id="library-title">مقالات منتخب</h2></div><span class="library-count">۱۲ نوشته</span></div>
+          <div class="library-grid">
+            <a class="library-card" href="https://tabrizchess.blogfa.com/posts/" target="_blank" rel="noreferrer"><span class="library-icon orange">♞</span><span><strong>آموزش‌های پایه</strong><small>شروع درست، تاکتیک و اصول بازی</small></span><span class="library-arrow">←</span></a>
+            <a class="library-card" href="https://tabrizchess.blogfa.com/posts/" target="_blank" rel="noreferrer"><span class="library-icon violet">♜</span><span><strong>گشایش‌ها</strong><small>ایده‌های کاربردی برای شروع بازی</small></span><span class="library-arrow">←</span></a>
+            <a class="library-card" href="https://tabrizchess.blogfa.com/posts/" target="_blank" rel="noreferrer"><span class="library-icon blue">♗</span><span><strong>تحلیل و آخر بازی</strong><small>از بررسی پوزیسیون تا تبدیل برتری</small></span><span class="library-arrow">←</span></a>
+            <a class="library-card" href="https://tabrizchess.blogfa.com/posts/" target="_blank" rel="noreferrer"><span class="library-icon gold">♟</span><span><strong>فیلم و جزوه</strong><small>منابع آموزشی و دانلودهای وبلاگ</small></span><span class="library-arrow">←</span></a>
+          </div>
+        </section>
+
+        <section class="archive-section" id="archive" aria-labelledby="archive-title">
+          <div class="library-heading"><div><span class="section-kicker">مرور زمان</span><h2 id="archive-title">آرشیو مطالب</h2></div><a class="view-all" href="https://tabrizchess.blogfa.com/archive" target="_blank" rel="noreferrer">آرشیو کامل Blogfa <span>↗</span></a></div>
+          <div class="archive-list">
+            <a class="archive-row" href="https://tabrizchess.blogfa.com/archive" target="_blank" rel="noreferrer"><span class="archive-month">آذر ۱۴۰۳</span><span>آموزش دیدن صفحه، گشایش‌ها و تمرین‌های تاکتیکی</span><b>۰۶ نوشته</b><span>←</span></a>
+            <a class="archive-row" href="https://tabrizchess.blogfa.com/archive" target="_blank" rel="noreferrer"><span class="archive-month">آبان ۱۴۰۳</span><span>تحلیل بازی‌ها و نکته‌های آخر بازی</span><b>۰۹ نوشته</b><span>←</span></a>
+            <a class="archive-row" href="https://tabrizchess.blogfa.com/archive" target="_blank" rel="noreferrer"><span class="archive-month">مهر ۱۴۰۳</span><span>جزوات، فیلم‌های آموزشی و مسابقات دوستانه</span><b>۰۷ نوشته</b><span>←</span></a>
+          </div>
+        </section>
       </div>
 
       <aside class="sidebar" id="puzzle">

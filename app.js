@@ -9,7 +9,7 @@ const LEVELS = {
 
 const FALLBACK_PUZZLES = [
   { id: "local-easy", rating: 1120, themes: ["ساده", "حمله دوگانه"], fen: "r3k2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R3K2R w KQkq - 0 1", solution: ["c3b5", "a7a6", "b5c7"] },
-  { id: "local-medium", rating: 1510, themes: ["تاکتیک", "حمله به شاه"], fen: "r3k2r/pppq1ppp/2n5/3pp3/3PP3/2N2N2/PPP2PPP/R2Q1RK1 w kq - 0 1", solution: ["d4e5", "d8e7", "f3e5"] },
+  { id: "local-medium", rating: 1510, themes: ["تاکتیک", "حمله به شاه"], fen: "r3k2r/pppq1ppp/2n5/3pp3/3PP3/2N2N2/PPP2PPP/R2Q1RK1 w kq - 0 1", solution: ["d4e5", "d7e7", "f3e5"] },
   { id: "local-hard", rating: 1970, themes: ["ترکیب", "فداکاری"], fen: "r1b1r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] },
   { id: "local-master", rating: 2310, themes: ["ترکیب عمیق", "مات"], fen: "r3r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] }
 ];

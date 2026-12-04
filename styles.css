@@ -90,3 +90,26 @@ button { cursor: pointer; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr .72fr; }.content-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 25px; }.featured-post { grid-template-columns: 1fr; }.featured-art { min-height: 220px; }.featured-board { width: 180px; height: 180px; }.about-strip { grid-template-columns: 60px 1fr; }.about-strip p { grid-column: 2; } }
 @media (max-width: 680px) { .shell { width: min(100% - 30px, 560px); }.nav-shell { height: 69px; }.brand { min-width: auto; }.brand-copy small, .main-nav a:nth-child(2), .main-nav a:nth-child(4), .header-action { display: none; }.main-nav { gap: 15px; font-size: 11px; }.hero { min-height: auto; display: block; padding: 55px 0 18px; }.hero h1 { font-size: 47px; letter-spacing: -2.5px; }.hero-art { min-height: 270px; margin-top: 18px; }.chess-emblem { width: 165px; height: 165px; }.emblem-piece { font-size: 94px; }.orbit-a { width: 270px; height: 170px; }.orbit-b { width: 215px; height: 285px; }.piece-pawn { right: 15%; }.coordinate-top { top: 12px; right: 0; }.coordinate-side { left: 0; top: 50px; }.content-grid { display: block; padding-top: 36px; }.sidebar { margin-top: 32px; }.featured-copy { padding: 25px 22px; }.featured-copy h3 { font-size: 20px; }.featured-art { min-height: 215px; }.mini-post { grid-template-columns: 36px 1fr 32px; gap: 10px; }.about-strip { display: block; padding: 34px 0; }.about-mark { margin-bottom: 17px; }.about-strip p { margin-top: 13px; }.footer-inner { display: flex; flex-wrap: wrap; }.footer-links { order: 3; width: 100%; }.copyright { margin-right: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+
+/* خوانایی مهره‌ها: فونت نمادهای شطرنج به‌جای وابستگی به فونت سیستم */
+.brand-mark, .emblem-piece, .floating-piece, .featured-board span, .meta-icon,
+.about-mark, .library-icon, .square span { font-family: "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; font-variant-emoji: text; }
+.emblem-piece { font-weight: 700; text-rendering: geometricPrecision; }
+.square span { display: block; transform: translateY(-1px); font-size: 1.08em; line-height: 1; }
+.piece-white { color: #fffdf8; text-shadow: 0 2px 0 #9b5a36, 1px 3px 4px rgba(54, 28, 17, .58), -1px 0 0 rgba(255,255,255,.75); }
+.piece-black { color: #2d211d; text-shadow: 0 1px 0 rgba(255,255,255,.32), 1px 3px 3px rgba(35, 19, 13, .46); }
+.featured-board span { text-shadow: 1px 2px 0 rgba(70, 32, 18, .35); }
+
+/* کتابخانه مقاله‌ها و آرشیو */
+.article-library, .archive-section { margin-top: 42px; }
+.library-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+.library-heading h2 { margin: 2px 0 0; font-size: 23px; letter-spacing: -1px; }
+.library-count { color: #a79b92; font-size: 10px; }
+.library-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.library-card { min-height: 84px; display: grid; grid-template-columns: 38px 1fr 20px; gap: 11px; align-items: center; padding: 13px 14px; background: rgba(255,255,255,.78); border: 1px solid #eee7e1; border-radius: 15px; transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+.library-card:hover { transform: translateY(-3px); border-color: #f5bf91; box-shadow: 0 12px 26px rgba(116, 65, 33, .09); }
+.library-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; font-size: 22px; }
+.library-icon.orange { color: #c2410c; background: #fff0df; }.library-icon.violet { color: #6454ca; background: #efedff; }.library-icon.blue { color: #26739a; background: #e5f5fc; }.library-icon.gold { color: #a86c0e; background: #fff4d8; }
+.library-card strong, .library-card small { display: block; }.library-card strong { font-size: 12px; }.library-card small { color: #9a8e85; font-size: 9px; margin-top: 3px; line-height: 1.5; }.library-arrow { color: var(--orange); font-size: 17px; }
+.archive-section { padding-top: 9px; }.archive-list { border-top: 1px solid var(--line); }.archive-row { display: grid; grid-template-columns: 95px 1fr 66px 18px; gap: 12px; align-items: center; min-height: 57px; border-bottom: 1px solid var(--line); color: #6f655e; font-size: 10px; transition: color .2s ease, padding .2s ease; }.archive-row:hover { color: var(--orange-deep); padding-right: 5px; }.archive-month { color: var(--orange-deep); font-weight: 800; }.archive-row b { color: #a79b92; font-size: 9px; font-weight: 500; }.archive-row > span:last-child { color: var(--orange); font-size: 16px; }
+@media (max-width: 680px) { .library-grid { grid-template-columns: 1fr; }.archive-row { grid-template-columns: 80px 1fr 18px; gap: 8px; }.archive-row b { display: none; } }
