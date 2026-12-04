@@ -1,0 +1,283 @@
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+const LEVELS = {
+  beginner: { label: "آسان", min: 0, max: 1299 },
+  intermediate: { label: "متوسط", min: 1300, max: 1799 },
+  advanced: { label: "سخت", min: 1800, max: 2199 },
+  master: { label: "استاد", min: 2200, max: 4000 }
+};
+
+const FALLBACK_PUZZLES = [
+  { id: "local-easy", rating: 1120, themes: ["ساده", "حمله دوگانه"], fen: "r3k2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R3K2R w KQkq - 0 1", solution: ["c3b5", "a7a6", "b5c7"] },
+  { id: "local-medium", rating: 1510, themes: ["تاکتیک", "حمله به شاه"], fen: "r3k2r/pppq1ppp/2n5/3pp3/3PP3/2N2N2/PPP2PPP/R2Q1RK1 w kq - 0 1", solution: ["d4e5", "d8e7", "f3e5"] },
+  { id: "local-hard", rating: 1970, themes: ["ترکیب", "فداکاری"], fen: "r1b1r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] },
+  { id: "local-master", rating: 2310, themes: ["ترکیب عمیق", "مات"], fen: "r3r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] }
+];
+
+const state = {
+  puzzle: null,
+  game: null,
+  initialFen: null,
+  solutionIndex: 0,
+  selectedSquare: null,
+  selectedMoves: [],
+  lastMove: null,
+  busy: false,
+  hintUsed: false
+};
+
+const boardElement = document.querySelector("#chess-board");
+const statusElement = document.querySelector("#puzzle-status");
+const statusText = statusElement.querySelector("span:last-child");
+const difficultyElement = document.querySelector("#difficulty");
+const turnLabel = document.querySelector("#turn-label");
+const ratingLabel = document.querySelector("#puzzle-rating");
+const hintBox = document.querySelector("#hint-box");
+const newPuzzleButton = document.querySelector("#new-puzzle");
+const resetButton = document.querySelector("#reset-puzzle");
+const hintButton = document.querySelector("#hint-button");
+
+function setStatus(message, icon = "✦") {
+  statusElement.querySelector(".status-icon").textContent = icon;
+  statusText.textContent = message;
+}
+
+function levelForRating(rating) {
+  const found = Object.entries(LEVELS).find(([, level]) => rating >= level.min && rating <= level.max);
+  return found ? found[0] : "intermediate";
+}
+
+function normalizePuzzle(data) {
+  if (!data?.game?.pgn || !data?.puzzle?.solution?.length) return null;
+  const setup = new Chess();
+  setup.loadPgn(data.game.pgn);
+  const history = setup.history({ verbose: true });
+  const initialPly = Number(data.puzzle.initialPly || 0);
+  const position = new Chess();
+  history.slice(0, initialPly).forEach((move) => position.move(move));
+  return {
+    id: data.puzzle.id,
+    rating: Number(data.puzzle.rating || 0),
+    themes: data.puzzle.themes || [],
+    fen: position.fen(),
+    solution: data.puzzle.solution
+  };
+}
+
+async function fetchRandomPuzzle(levelKey) {
+  const level = LEVELS[levelKey];
+  let firstPuzzle = null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const response = await fetch(`https://lichess.org/api/puzzle/next?v=${Date.now()}-${attempt}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const puzzle = normalizePuzzle(await response.json());
+      if (!puzzle) continue;
+      if (!firstPuzzle) firstPuzzle = puzzle;
+      if (puzzle.rating >= level.min && puzzle.rating <= level.max) return puzzle;
+    } catch (error) {
+      if (attempt === 4) console.warn("Puzzle API unavailable", error);
+    }
+  }
+  return firstPuzzle || FALLBACK_PUZZLES.find((puzzle) => puzzle.rating >= level.min && puzzle.rating <= level.max) || FALLBACK_PUZZLES[1];
+}
+
+function pieceSymbol(piece) {
+  const symbols = {
+    w: { p: "♙", n: "♘", b: "♗", r: "♖", q: "♕", k: "♔" },
+    b: { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" }
+  };
+  return symbols[piece.color][piece.type];
+}
+
+function squareName(file, rankIndex) {
+  return `${String.fromCharCode(97 + file)}${8 - rankIndex}`;
+}
+
+function renderBoard() {
+  if (!state.game) return;
+  boardElement.innerHTML = "";
+  const board = state.game.board();
+  board.forEach((row, rowIndex) => {
+    row.forEach((piece, fileIndex) => {
+      const square = squareName(fileIndex, rowIndex);
+      const button = document.createElement("button");
+      const isLight = (fileIndex + rowIndex) % 2 === 0;
+      button.className = `square ${isLight ? "light" : "dark"}`;
+      button.dataset.square = square;
+      button.setAttribute("aria-label", `خانه ${square}`);
+      if (state.selectedSquare === square) button.classList.add("selected");
+      if (state.lastMove && (state.lastMove.from === square || state.lastMove.to === square)) button.classList.add("last-move");
+      if (state.selectedMoves.some((move) => move.to === square)) {
+        button.classList.add(state.game.get(square) ? "capture" : "legal");
+      }
+      if (piece) {
+        const span = document.createElement("span");
+        span.textContent = pieceSymbol(piece);
+        span.className = piece.color === "w" ? "piece-white" : "piece-black";
+        button.appendChild(span);
+      }
+      button.addEventListener("click", () => handleSquareClick(square));
+      boardElement.appendChild(button);
+    });
+  });
+}
+
+function showPuzzleMeta() {
+  const level = LEVELS[difficultyElement.value];
+  const actualLevel = levelForRating(state.puzzle.rating);
+  ratingLabel.textContent = `${state.puzzle.rating} · ${LEVELS[actualLevel]?.label || level.label}`;
+  turnLabel.textContent = state.game.turn() === "w" ? "نوبت سفید؛ حرکت شماست" : "نوبت سیاه؛ حرکت شماست";
+}
+
+function legalMovesFrom(square) {
+  return state.game.moves({ square, verbose: true });
+}
+
+function clearSelection() {
+  state.selectedSquare = null;
+  state.selectedMoves = [];
+  renderBoard();
+}
+
+function handleSquareClick(square) {
+  if (state.busy || !state.game || state.solutionIndex >= state.puzzle.solution.length) return;
+  const piece = state.game.get(square);
+  if (state.selectedSquare) {
+    const selectedMove = state.selectedMoves.find((move) => move.to === square);
+    if (selectedMove) {
+      attemptMove(state.selectedSquare, square, selectedMove.promotion);
+      return;
+    }
+    if (piece && piece.color === state.game.turn()) {
+      state.selectedSquare = square;
+      state.selectedMoves = legalMovesFrom(square);
+      renderBoard();
+      return;
+    }
+    clearSelection();
+    return;
+  }
+  if (piece && piece.color === state.game.turn()) {
+    state.selectedSquare = square;
+    state.selectedMoves = legalMovesFrom(square);
+    renderBoard();
+  }
+}
+
+function uciMatches(move, uci) {
+  return `${move.from}${move.to}${move.promotion || ""}` === uci;
+}
+
+function attemptMove(from, to, promotion) {
+  const expected = state.puzzle.solution[state.solutionIndex];
+  const move = state.game.move({ from, to, promotion: promotion || "q" });
+  clearSelection();
+  if (!move) return;
+  if (!uciMatches(move, expected)) {
+    state.game.undo();
+    state.lastMove = null;
+    setStatus("این حرکت جواب معما نیست؛ دوباره نگاه کن.", "×");
+    turnLabel.textContent = "یک حرکت دیگر را امتحان کن";
+    renderBoard();
+    return;
+  }
+  state.lastMove = move;
+  state.solutionIndex += 1;
+  state.hintUsed = false;
+  hintBox.hidden = true;
+  setStatus("عالی! حرکت درست بود.", "✓");
+  renderBoard();
+  if (state.solutionIndex >= state.puzzle.solution.length) {
+    setStatus("معما را حل کردی؛ آفرین به دقتت!", "★");
+    turnLabel.textContent = "حل شد؛ آماده‌ی معمای بعدی؟";
+    return;
+  }
+  state.busy = true;
+  turnLabel.textContent = "پاسخ حریف...";
+  window.setTimeout(playOpponentMove, 650);
+}
+
+function playOpponentMove() {
+  const uci = state.puzzle.solution[state.solutionIndex];
+  const move = state.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+  if (move) {
+    state.lastMove = move;
+    state.solutionIndex += 1;
+  }
+  state.busy = false;
+  setStatus("پاسخ حریف را دیدی؛ حالا بهترین ادامه را پیدا کن.", "✦");
+  showPuzzleMeta();
+  renderBoard();
+}
+
+function resetPuzzle() {
+  if (!state.initialFen) return;
+  state.game = new Chess(state.initialFen);
+  state.solutionIndex = 0;
+  state.selectedSquare = null;
+  state.selectedMoves = [];
+  state.lastMove = null;
+  state.busy = false;
+  state.hintUsed = false;
+  hintBox.hidden = true;
+  setStatus("معما آماده است؛ بهترین حرکت را پیدا کن.", "✦");
+  showPuzzleMeta();
+  renderBoard();
+}
+
+function moveToPersianHint(uci) {
+  const from = uci.slice(0, 2).toUpperCase();
+  const to = uci.slice(2, 4).toUpperCase();
+  return `راهنما: مهره‌ای از خانه ${from} به سمت ${to} حرکت می‌کند.`;
+}
+
+function showHint() {
+  if (!state.puzzle || state.solutionIndex >= state.puzzle.solution.length) return;
+  const nextMove = state.puzzle.solution[state.solutionIndex];
+  hintBox.textContent = state.hintUsed ? `حرکت پیشنهادی: ${nextMove.slice(0, 2)} → ${nextMove.slice(2, 4)}` : moveToPersianHint(nextMove);
+  hintBox.hidden = false;
+  state.hintUsed = true;
+}
+
+async function loadPuzzle() {
+  state.busy = true;
+  setStatus("در حال دریافت یک موقعیت تازه...", "↻");
+  turnLabel.textContent = "لطفاً کمی صبر کن";
+  newPuzzleButton.disabled = true;
+  difficultyElement.disabled = true;
+  try {
+    const puzzle = await fetchRandomPuzzle(difficultyElement.value);
+    state.puzzle = puzzle;
+    state.initialFen = puzzle.fen;
+    state.game = new Chess(puzzle.fen);
+    state.solutionIndex = 0;
+    state.selectedSquare = null;
+    state.selectedMoves = [];
+    state.lastMove = null;
+    state.hintUsed = false;
+    hintBox.hidden = true;
+    setStatus("معما آماده است؛ بهترین حرکت را پیدا کن.", "✦");
+    showPuzzleMeta();
+    renderBoard();
+  } catch (error) {
+    console.error(error);
+    const fallback = FALLBACK_PUZZLES[1];
+    state.puzzle = fallback;
+    state.initialFen = fallback.fen;
+    state.game = new Chess(fallback.fen);
+    setStatus("از معماهای ذخیره‌شده استفاده شد.", "!");
+    showPuzzleMeta();
+    renderBoard();
+  } finally {
+    state.busy = false;
+    newPuzzleButton.disabled = false;
+    difficultyElement.disabled = false;
+  }
+}
+
+newPuzzleButton.addEventListener("click", loadPuzzle);
+resetButton.addEventListener("click", resetPuzzle);
+hintButton.addEventListener("click", showHint);
+difficultyElement.addEventListener("change", loadPuzzle);
+loadPuzzle();

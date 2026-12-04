@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>معمای شطرنج تبریز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: transparent; min-width: 280px; }
+    .embed-only { width: min(100%, 360px); margin: 14px auto; }
+    .site-header, .hero, .main-column, .about-strip, .site-footer { display: none; }
+    .content-grid { display: block; width: 100%; padding: 0; }
+    .sidebar { width: 100%; }
+    .quote-card { display: none; }
+  </style>
+</head>
+<body>
+  <main class="embed-only"><section class="content-grid"><aside class="sidebar" id="puzzle"><div class="puzzle-card"><div class="puzzle-card-header"><div><span class="section-kicker light">شطرنج تبریز</span><h2>معمای شانسی</h2></div><span class="live-pill"><i></i> زنده</span></div><p class="puzzle-lead">بهترین حرکت را پیدا کن و هر روز قوی‌تر شو.</p><div class="difficulty-row"><label for="difficulty">سطح معما</label><select id="difficulty"><option value="beginner">آسان · زیر ۱۳۰۰</option><option value="intermediate" selected>متوسط · ۱۳۰۰ تا ۱۸۰۰</option><option value="advanced">سخت · ۱۸۰۰ تا ۲۲۰۰</option><option value="master">استاد · بالای ۲۲۰۰</option></select></div><div class="puzzle-status" id="puzzle-status" role="status" aria-live="polite"><span class="status-icon">✦</span><span>در حال آماده‌سازی معما...</span></div><div class="board-wrap"><div class="board-coordinates top-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div class="board-row-labels"><span>۸</span><span>۷</span><span>۶</span><span>۵</span><span>۴</span><span>۳</span><span>۲</span><span>۱</span></div><div class="chess-board" id="chess-board"></div></div><div class="turn-line"><span class="turn-dot"></span><span id="turn-label">نوبت شماست</span><span class="puzzle-rating" id="puzzle-rating">—</span></div><div class="puzzle-actions"><button class="button button-light" id="new-puzzle"><span>↻</span> معمای جدید</button><button class="button button-ghost" id="hint-button"><span>♧</span> راهنمایی</button></div><button class="reset-link" id="reset-puzzle">بازنشانی این معما</button><div class="hint-box" id="hint-box" hidden></div><div class="credit-line">معماها از <a href="https://lichess.org" target="_blank" rel="noreferrer">Lichess</a> · حرکت با <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noreferrer">chess.js</a></div></div></aside></section></main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
