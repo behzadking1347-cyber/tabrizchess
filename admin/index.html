@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f97316" />
   <meta name="description" content="پنل مدیریت مقالات شطرنج تبریز" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>مدیریت مقالات | شطرنج تبریز</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="admin.css" /><link rel="stylesheet" href="comments-admin.css" />
 </head>
 <body>
   <div class="admin-orb orb-one"></div><div class="admin-orb orb-two"></div>
@@ -59,6 +60,7 @@
         </aside>
       </div>
       <section class="articles-card"><div class="card-heading"><div><span class="eyebrow">محتوا</span><h2>فهرست مقاله‌ها</h2></div><span class="list-hint">برای ویرایش روی کارت کلیک کن</span></div><div class="managed-list" id="managed-list"></div></section>
+      <section class="comments-card"><div class="card-heading"><div><span class="eyebrow">اعتدال محتوا</span><h2>نظرات در انتظار تأیید</h2></div><span class="list-hint" id="comment-count">۰ نظر</span></div><div class="managed-list" id="comments-list"></div></section>
     </section>
   </main>
   <script src="admin.js"></script>

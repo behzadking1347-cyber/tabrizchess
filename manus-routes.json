@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"شطرنج تبریز"},{"path":"/embed.html","title":"ویجت معمای شطرنج"},{"path":"/analysis.html","title":"تحلیل انجین"},{"path":"/admin/","title":"مدیریت مقالات"}]}
+{"routes":[{"path":"/","title":"شطرنج تبریز"},{"path":"/embed.html","title":"ویجت معمای شطرنج"},{"path":"/analysis.html","title":"تحلیل انجین"},{"path":"/online.html","title":"شطرنج آنلاین"},{"path":"/admin/","title":"مدیریت مقالات"}]}

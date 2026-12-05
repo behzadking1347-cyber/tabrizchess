@@ -1,0 +1,4 @@
+Contact: mailto:security@example.invalid
+Preferred-Languages: fa, en
+Policy: https://behzadking1347-cyber.github.io/tabrizchess/SECURITY.md
+Canonical: https://behzadking1347-cyber.github.io/tabrizchess/.well-known/security.txt

@@ -1,3 +1,4 @@
+// منبع عمومی و مجوز: https://github.com/jhlywa/chess.js (BSD-2-Clause)
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
 const LEVELS = {
@@ -8,8 +9,8 @@ const LEVELS = {
 };
 
 const FALLBACK_PUZZLES = [
-  { id: "local-easy", rating: 1120, themes: ["ساده", "حمله دوگانه"], fen: "r3k2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R3K2R w KQkq - 0 1", solution: ["c3b5", "a7a6", "b5c7"] },
-  { id: "local-medium", rating: 1510, themes: ["تاکتیک", "حمله به شاه"], fen: "r3k2r/pppq1ppp/2n5/3pp3/3PP3/2N2N2/PPP2PPP/R2Q1RK1 w kq - 0 1", solution: ["d4e5", "d7e7", "f3e5"] },
+  { id: "local-easy", rating: 1120, themes: ["گشایش", "کنترل مرکز"], fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", solution: ["e2e4", "g8f6", "d2d4"] },
+  { id: "local-medium", rating: 1510, themes: ["گشایش", "توسعه مهره"], fen: "r1bqk2r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 2 4", solution: ["d2d4", "e5d4", "f3d4"] },
   { id: "local-hard", rating: 1970, themes: ["ترکیب", "فداکاری"], fen: "r1b1r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] },
   { id: "local-master", rating: 2310, themes: ["ترکیب عمیق", "مات"], fen: "r3r1k1/ppp2ppp/2n5/3q4/3P4/2N1B3/PPP2PPP/R2Q1RK1 w - - 0 1", solution: ["c3d5", "c6e5", "d4e5"] }
 ];
@@ -56,12 +57,20 @@ function normalizePuzzle(data) {
   const initialPly = Number(data.puzzle.initialPly || 0);
   const position = new Chess();
   history.slice(0, initialPly).forEach((move) => position.move(move));
+  const solution = data.puzzle.solution;
+  const verifier = new Chess(position.fen());
+  try {
+    for (const uci of solution) {
+      const move = verifier.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+      if (!move) return null;
+    }
+  } catch { return null; }
   return {
     id: data.puzzle.id,
     rating: Number(data.puzzle.rating || 0),
     themes: data.puzzle.themes || [],
     fen: position.fen(),
-    solution: data.puzzle.solution
+    solution
   };
 }
 
