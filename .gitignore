@@ -1,2 +1,6 @@
 dist/
 *.zip
+worker/wrangler.toml
+worker/.dev.vars
+worker/.dev.vars.*
+!worker/.dev.vars.example

@@ -78,7 +78,7 @@ frontend بین دو ارسال ۳۰ ثانیه فاصله می‌گذارد. Wo
 POST عمومی هیچ‌گاه `approved` نمی‌نویسد و رکورد D1 را با status=`pending` ذخیره می‌کند. GET عمومی فقط رکوردهای approved را برمی‌گرداند.
 
 ### ۱۸) تأیید مدیر
-پنل قدیمی localStorage برای demo محلی است و برای مدیریت عمومی قابل اعتماد نیست. Worker endpoint `/api/admin/comments` با `ADMIN_API_TOKEN` عملیات approve، reject و delete را انجام می‌دهد. UI مدیریت باید بعداً به همین backend احراز‌شده یا Cloudflare Access متصل شود.
+پنل `/admin/` علاوه بر حالت localStorage، اکنون می‌تواند با واردکردن endpoint و Bearer Token در همان نشست مرورگر به `GET /api/admin/comments?status=all` وصل شود و عملیات approve، reject و delete را با `POST /api/admin/comments` انجام دهد. این token در localStorage ذخیره نمی‌شود، اما چون در مرورگر استفاده می‌شود باید فقط روی دستگاه مدیر و ترجیحاً پشت Cloudflare Access وارد شود؛ برای پنل عمومی چندمدیره، OAuth یا session کوتاه‌عمر مناسب‌تر است.
 
 ### ۱۹) CAPTCHA واقعی
 Site Key در frontend و secret در Worker است. Worker به Siteverify درخواست می‌فرستد. بدون پاسخ موفق Siteverify، نظر وارد D1 نمی‌شود.
@@ -116,6 +116,8 @@ npx wrangler deploy
 ```
 
 پس از deploy، در `comments-config.js` فقط `turnstileSiteKey` عمومی و `commentsEndpoint` مانند `https://WORKER_HOST/api/comments` قرار می‌گیرد. origin واقعی GitHub Pages یا دامنه سفارشی باید دقیقاً در `ALLOWED_ORIGINS` تنظیم شود؛ دامنه‌ای را حدس نزنید.
+
+برای moderation، در `/admin/` آدرس `https://WORKER_HOST/api/admin/comments` و مقدار secret `ADMIN_API_TOKEN` را وارد کنید و «بارگذاری نظرات backend» را بزنید. پنل token را فقط در `sessionStorage` نشست فعلی نگه می‌دارد و آن را در repository قرار نمی‌دهد.
 
 ## تفاوت local demo و backend واقعی
 

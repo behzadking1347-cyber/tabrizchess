@@ -19,3 +19,9 @@ OWASP توصیه می‌کند CSP ترجیحاً به‌صورت response heade
 راهنمای رسمی Cloudflare Workers برای فرمان‌های D1 و استقرار Worker: https://developers.cloudflare.com/workers/wrangler/commands/d1/
 
 مستندات رسمی CORS در Workers برای محدودکردن origin و پاسخ به preflight: https://developers.cloudflare.com/workers/examples/cors-header-proxy/
+
+مستندات رسمی متغیرهای محیطی توسعه محلی، `.dev.vars` و `.env` را در کنار فایل Wrangler توضیح می‌دهد: https://developers.cloudflare.com/workers/local-development/environment-variables/
+
+مستندات رسمی Secrets استفاده از `wrangler secret put` و تفاوت secret با متغیر plaintext را توضیح می‌دهد: https://developers.cloudflare.com/workers/configuration/secrets/
+
+راهنمای رسمی فرمان‌های D1 شامل `execute --remote`، `migrations list` و `migrations apply` است: https://developers.cloudflare.com/d1/wrangler-commands/

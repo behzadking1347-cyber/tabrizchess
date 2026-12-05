@@ -129,14 +129,34 @@ async function listApproved(request, env, url) {
   return response(request, env, results || []);
 }
 
-function adminAuthorized(request, env) {
+async function adminAuthorized(request, env) {
   const expected = env.ADMIN_API_TOKEN;
   const header = request.headers.get("Authorization") || "";
-  return Boolean(expected && header === `Bearer ${expected}`);
+  if (!expected || expected.length < 32 || !header.startsWith("Bearer ")) return false;
+  const supplied = header.slice(7).trim();
+  if (!supplied || supplied.length !== expected.length) return false;
+  const [left, right] = await Promise.all([
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(supplied)),
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(expected))
+  ]);
+  return new Uint8Array(left).every((byte, index) => byte === new Uint8Array(right)[index]);
+}
+
+async function listAdminComments(request, env, url) {
+  if (!await adminAuthorized(request, env)) return response(request, env, { error: "unauthorized" }, 401);
+  const status = cleanText(url.searchParams.get("status") || "all", 20);
+  const allowed = ["all", "pending", "approved", "rejected"];
+  if (!allowed.includes(status)) return response(request, env, { error: "invalid_status" }, 400);
+  const query = status === "all"
+    ? "SELECT id, article_id AS articleId, name, body, status, created_at AS createdAt, moderated_at AS moderatedAt FROM comments ORDER BY created_at DESC LIMIT 200"
+    : "SELECT id, article_id AS articleId, name, body, status, created_at AS createdAt, moderated_at AS moderatedAt FROM comments WHERE status = ? ORDER BY created_at DESC LIMIT 200";
+  const statement = env.DB.prepare(query);
+  const result = status === "all" ? await statement.all() : await statement.bind(status).all();
+  return response(request, env, result.results || []);
 }
 
 async function adminAction(request, env) {
-  if (!adminAuthorized(request, env)) return response(request, env, { error: "unauthorized" }, 401);
+  if (!await adminAuthorized(request, env)) return response(request, env, { error: "unauthorized" }, 401);
   let payload;
   try { payload = await request.json(); } catch { return response(request, env, { error: "invalid_json" }, 400); }
   const id = cleanText(payload.id, 80);
@@ -156,6 +176,7 @@ export default {
     try {
       if (url.pathname === "/api/comments" && request.method === "GET") return await listApproved(request, env, url);
       if (url.pathname === "/api/comments" && request.method === "POST") return await createComment(request, env);
+      if (url.pathname === "/api/admin/comments" && request.method === "GET") return await listAdminComments(request, env, url);
       if (url.pathname === "/api/admin/comments" && request.method === "POST") return await adminAction(request, env);
       return response(request, env, { error: "not_found" }, 404);
     } catch (error) {

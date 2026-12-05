@@ -1,0 +1,5 @@
+# Copy to .dev.vars locally, then replace every placeholder.
+# Never commit .dev.vars or real values.
+TURNSTILE_SECRET="replace-with-local-turnstile-secret"
+ADMIN_API_TOKEN="replace-with-a-random-token-at-least-32-characters"
+IP_HASH_SALT="replace-with-a-random-private-salt"

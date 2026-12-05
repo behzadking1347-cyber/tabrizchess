@@ -17,6 +17,10 @@ const articleCount = $("#article-count");
 const dateInput = $("#article-date");
 const commentsList = $("#comments-list");
 const commentCount = $("#comment-count");
+const endpointInput = $("#comments-endpoint");
+const tokenInput = $("#comments-token");
+const backendMessage = $("#backend-message");
+let backendComments = null;
 
 const seedArticles = [];
 
@@ -50,6 +54,36 @@ function getComments() {
 }
 
 function saveComments(comments) { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); }
+
+function backendConfig() {
+  return { endpoint: endpointInput?.value.trim().replace(/\/$/, ""), token: tokenInput?.value.trim() };
+}
+
+async function loadBackendComments() {
+  const { endpoint, token } = backendConfig();
+  if (!endpoint || !token) { if (backendMessage) backendMessage.textContent = "آدرس API و Bearer Token را وارد کن."; return; }
+  try {
+    const response = await fetch(`${endpoint}?status=all`, { headers: { Accept: "application/json", Authorization: `Bearer ${token}` } });
+    if (response.status === 401) throw new Error("توکن رد شد.");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    backendComments = await response.json();
+    if (!Array.isArray(backendComments)) throw new Error("پاسخ API معتبر نیست.");
+    sessionStorage.setItem("tabrizchess:admin-endpoint", endpoint);
+    if (backendMessage) backendMessage.textContent = `${backendComments.length} نظر از backend بارگذاری شد.`;
+    renderComments();
+  } catch (error) {
+    backendComments = null;
+    if (backendMessage) backendMessage.textContent = `اتصال backend ناموفق: ${error.message}`;
+    renderComments();
+  }
+}
+
+async function moderateBackendComment(id, action) {
+  const { endpoint, token } = backendConfig();
+  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ id, action }) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  await loadBackendComments();
+}
 
 async function deriveHash(password, saltBytes, iterations = PBKDF2_ITERATIONS) {
   const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
@@ -119,12 +153,12 @@ function renderArticles() {
 
 function renderComments() {
   if (!commentsList) return;
-  const comments = getComments();
+  const comments = backendComments || getComments();
   const pending = comments.filter((comment) => comment.status === "pending");
   commentCount.textContent = `${new Intl.NumberFormat("fa-IR").format(pending.length)} نظر در انتظار`;
   if (!comments.length) { commentsList.innerHTML = '<div class="managed-empty">هنوز نظری ثبت نشده است.</div>'; return; }
   commentsList.innerHTML = comments.map((comment) => {
-    const status = comment.status === "approved" ? "تأییدشده" : "در انتظار";
+    const status = comment.status === "approved" ? "تأییدشده" : comment.status === "rejected" ? "ردشده" : "در انتظار";
     const action = comment.status === "approved" ? `<button type="button" data-comment-action="reject" data-comment-id="${escapeHtml(comment.id)}">مخفی‌کردن</button>` : `<button type="button" data-comment-action="approve" data-comment-id="${escapeHtml(comment.id)}">تأیید نمایش</button>`;
     return `<article class="managed-item comment-managed-item"><div><div class="managed-meta"><b>${status}</b><span>${escapeHtml(comment.name)} · ${formatDate(comment.createdAt)}</span></div><p class="comment-admin-body">${escapeHtml(comment.body)}</p></div><div class="item-actions">${action}<button type="button" class="delete-action" data-comment-action="delete" data-comment-id="${escapeHtml(comment.id)}">حذف</button></div></article>`;
   }).join("");
@@ -220,9 +254,11 @@ $("#logout-button").addEventListener("click", () => { sessionStorage.removeItem(
 $("#export-articles").addEventListener("click", exportArticles);
 $("#import-file").addEventListener("change", importArticles);
 managedList.addEventListener("click", (event) => { const editId = event.target.dataset.edit; const deleteId = event.target.dataset.delete; if (editId) editArticle(editId); if (deleteId && confirm("این مقاله از ذخیره‌سازی محلی حذف شود؟")) { saveArticles(getArticles().filter((item) => item.id !== deleteId)); renderArticles(); } });
-commentsList?.addEventListener("click", (event) => { const action = event.target.dataset.commentAction; const id = event.target.dataset.commentId; if (!action || !id) return; if (action === "delete" && !confirm("این نظر حذف شود؟")) return; const comments = getComments(); const index = comments.findIndex((comment) => comment.id === id); if (index < 0) return; if (action === "delete") comments.splice(index, 1); else comments[index].status = action === "approve" ? "approved" : "pending"; saveComments(comments); renderComments(); });
+commentsList?.addEventListener("click", async (event) => { const action = event.target.dataset.commentAction; const id = event.target.dataset.commentId; if (!action || !id) return; if (action === "delete" && !confirm("این نظر حذف شود؟")) return; if (backendComments) { try { await moderateBackendComment(id, action); } catch (error) { if (backendMessage) backendMessage.textContent = `عملیات backend ناموفق: ${error.message}`; } return; } const comments = getComments(); const index = comments.findIndex((comment) => comment.id === id); if (index < 0) return; if (action === "delete") comments.splice(index, 1); else comments[index].status = action === "approve" ? "approved" : "rejected"; saveComments(comments); renderComments(); });
+$("#load-comments-backend")?.addEventListener("click", loadBackendComments);
 $("#toggle-password").addEventListener("click", () => { authPassword.type = authPassword.type === "password" ? "text" : "password"; });
 $("#toggle-confirm").addEventListener("click", () => { authConfirm.type = authConfirm.type === "password" ? "text" : "password"; });
 
 setAuthMode();
+if (endpointInput) endpointInput.value = sessionStorage.getItem("tabrizchess:admin-endpoint") || "";
 if (sessionStorage.getItem(SESSION_KEY) === "active" && getAuthRecord()) showDashboard();

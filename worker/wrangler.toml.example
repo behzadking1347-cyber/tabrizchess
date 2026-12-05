@@ -2,6 +2,9 @@ name = "tabrizchess-comments"
 main = "comments-worker.js"
 compatibility_date = "2026-12-05"
 
+[secrets]
+required = ["TURNSTILE_SECRET", "ADMIN_API_TOKEN", "IP_HASH_SALT"]
+
 [vars]
 # Replace with the exact public origin(s), comma-separated. Do not use *.
 ALLOWED_ORIGINS = "https://YOUR_GITHUB_USERNAME.github.io"

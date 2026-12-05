@@ -60,7 +60,7 @@
         </aside>
       </div>
       <section class="articles-card"><div class="card-heading"><div><span class="eyebrow">محتوا</span><h2>فهرست مقاله‌ها</h2></div><span class="list-hint">برای ویرایش روی کارت کلیک کن</span></div><div class="managed-list" id="managed-list"></div></section>
-      <section class="comments-card"><div class="card-heading"><div><span class="eyebrow">اعتدال محتوا</span><h2>نظرات در انتظار تأیید</h2></div><span class="list-hint" id="comment-count">۰ نظر</span></div><div class="managed-list" id="comments-list"></div></section>
+      <section class="comments-card"><div class="card-heading"><div><span class="eyebrow">اعتدال محتوا</span><h2>نظرات در انتظار تأیید</h2></div><span class="list-hint" id="comment-count">۰ نظر</span></div><div class="backend-controls"><label for="comments-endpoint">آدرس API مدیریت</label><input id="comments-endpoint" type="url" placeholder="https://worker.example.workers.dev/api/admin/comments" autocomplete="url" /><label for="comments-token">Bearer Token</label><input id="comments-token" type="password" placeholder="فقط در همین نشست مرورگر" autocomplete="off" /><button type="button" class="secondary-button" id="load-comments-backend">بارگذاری نظرات backend</button><span id="backend-message" class="save-message" role="status"></span></div><div class="managed-list" id="comments-list"></div></section>
     </section>
   </main>
   <script src="admin.js"></script>
