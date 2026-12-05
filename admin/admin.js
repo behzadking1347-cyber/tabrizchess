@@ -1,5 +1,5 @@
 const AUTH_KEY = "tabrizchess:admin-auth:v1";
-const ARTICLES_KEY = "tabrizchess:articles:v1";
+const ARTICLES_KEY = "tabrizchess:articles:v2";
 const SESSION_KEY = "tabrizchess:admin-session:v1";
 const PBKDF2_ITERATIONS = 210000;
 
@@ -15,10 +15,7 @@ const managedList = $("#managed-list");
 const articleCount = $("#article-count");
 const dateInput = $("#article-date");
 
-const seedArticles = [
-  { id: "seed-1", title: "چطور قبل از هر حرکت صفحه را درست ببینیم؟", category: "آموزش", date: "2024-12-11", excerpt: "پیش از آن‌که دست به مهره ببریم، باید تهدیدها، خانه‌های ضعیف و فرصت‌های پنهان را پیدا کنیم.", body: "پیش از هر حرکت، سه پرسش از خودت بپرس: حریف چه تهدیدی دارد؟ کدام مهره کم‌تحرک است؟ بهترین خانه برای مهره فعال کجاست؟ همین مکث کوتاه، کیفیت تصمیم‌گیری را تغییر می‌دهد." },
-  { id: "seed-2", title: "سه ایده ساده برای شروع بازی با مهره‌های سفید", category: "گشایش", date: "2024-11-20", excerpt: "بدون حفظ کردن ده‌ها خط، برای شروع بازی یک برنامه روشن داشته باش.", body: "مرکز را کنترل کن، مهره‌های سبک را توسعه بده و شاه را زود امن کن. این سه اصل در بسیاری از گشایش‌ها نقطه شروع خوبی هستند." }
-];
+const seedArticles = [];
 
 function toBase64(bytes) {
   let binary = "";
