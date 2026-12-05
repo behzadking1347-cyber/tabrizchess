@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="description" content="پنل مدیریت مقالات شطرنج تبریز" />
+  <title>مدیریت مقالات | شطرنج تبریز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-orb orb-one"></div><div class="admin-orb orb-two"></div>
+  <main class="admin-shell">
+    <header class="admin-topbar">
+      <a href="../" class="admin-brand"><span class="admin-mark">♞</span><span><strong>شطرنج تبریز</strong><small>پنل مدیریت مقالات</small></span></a>
+      <a class="back-link" href="../">بازگشت به سایت <span>↗</span></a>
+    </header>
+
+    <section class="auth-card" id="auth-card" aria-live="polite">
+      <div class="auth-symbol">♟</div>
+      <span class="eyebrow">دسترسی مدیر</span>
+      <h1 id="auth-title">راه‌اندازی پنل مدیریت</h1>
+      <p id="auth-description">برای شروع، یک رمز عبور حداقل ۱۰ کاراکتری انتخاب کن. رمز فقط به‌صورت هش‌شده در همین مرورگر ذخیره می‌شود.</p>
+      <form id="auth-form" autocomplete="off">
+        <label for="auth-password">رمز عبور</label>
+        <div class="password-field"><input id="auth-password" type="password" minlength="10" required autocomplete="new-password" /><button type="button" id="toggle-password" aria-label="نمایش رمز">نمایش</button></div>
+        <label class="confirm-password" id="confirm-password-label" for="auth-password-confirm">تکرار رمز عبور</label>
+        <div class="password-field confirm-password" id="confirm-password-wrap"><input id="auth-password-confirm" type="password" minlength="10" autocomplete="new-password" /><button type="button" id="toggle-confirm" aria-label="نمایش تکرار رمز">نمایش</button></div>
+        <button class="primary-button" type="submit" id="auth-submit">ساخت رمز و ورود <span>←</span></button>
+        <p class="form-message" id="auth-message" role="alert"></p>
+      </form>
+      <p class="security-note">این پنل برای ذخیره‌سازی محلی GitHub Pages است. رمز یا مقاله‌ها به سرور ارسال نمی‌شوند.</p>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <div class="dashboard-heading"><div><span class="eyebrow">اتاق نویسنده</span><h1>مدیریت مقالات</h1><p>مقاله‌ها را بساز، ویرایش کن و برای پشتیبان‌گیری خروجی بگیر.</p></div><button class="logout-button" id="logout-button">خروج امن</button></div>
+      <div class="local-warning"><span>!</span><div><strong>ذخیره‌سازی محلی فعال است</strong><p>مقاله‌ها فقط در همین مرورگر ذخیره می‌شوند. برای انتقال به دستگاه دیگر، از خروجی JSON استفاده کن.</p></div></div>
+      <div class="dashboard-grid">
+        <section class="editor-card">
+          <div class="card-heading"><div><span class="eyebrow">ویرایشگر</span><h2 id="editor-title">مقاله جدید</h2></div><button class="clear-button" id="clear-form" type="button">پاک‌کردن فرم</button></div>
+          <form id="article-form">
+            <input type="hidden" id="article-id" />
+            <label for="article-title">عنوان مقاله</label><input id="article-title" required maxlength="120" placeholder="مثلاً: چطور قبل از هر حرکت صفحه را ببینیم؟" />
+            <div class="two-fields"><div><label for="article-category">دسته‌بندی</label><select id="article-category"><option>آموزش</option><option>گشایش</option><option>تاکتیک</option><option>آخر بازی</option><option>تحلیل بازی</option><option>جزوه و فیلم</option></select></div><div><label for="article-date">تاریخ</label><input id="article-date" type="date" required /></div></div>
+            <label for="article-excerpt">خلاصه</label><textarea id="article-excerpt" rows="3" maxlength="280" required placeholder="خلاصه‌ای کوتاه برای کارت مقاله..."></textarea>
+            <label for="article-body">متن مقاله</label><textarea id="article-body" rows="11" required placeholder="متن کامل مقاله را اینجا بنویس..."></textarea>
+            <div class="editor-actions"><button class="primary-button" type="submit">ذخیره مقاله <span>✓</span></button><span class="save-message" id="save-message" role="status"></span></div>
+          </form>
+        </section>
+        <aside class="tools-card">
+          <div class="card-heading"><div><span class="eyebrow">ابزارها</span><h2>پشتیبان‌گیری</h2></div><span class="tool-icon">⌘</span></div>
+          <p>برای نگهداری مقاله‌ها در کامپیوتر یا انتقال به مرورگر دیگر، فایل JSON بگیر.</p>
+          <button class="secondary-button" id="export-articles" type="button">دریافت پشتیبان JSON <span>↓</span></button>
+          <label class="import-button" for="import-file">بارگذاری پشتیبان JSON <span>↑</span></label><input id="import-file" type="file" accept="application/json" hidden />
+          <hr /><h3>وضعیت پنل</h3><div class="stat-row"><span>تعداد مقاله‌ها</span><strong id="article-count">۰</strong></div><div class="stat-row"><span>نوع ذخیره‌سازی</span><strong>محلی</strong></div><p class="tools-hint">برای انتشار عمومی مقاله‌ها، JSON را در مخزن GitHub قرار بده یا در مرحله بعد بک‌اند متصل کن.</p>
+        </aside>
+      </div>
+      <section class="articles-card"><div class="card-heading"><div><span class="eyebrow">محتوا</span><h2>فهرست مقاله‌ها</h2></div><span class="list-hint">برای ویرایش روی کارت کلیک کن</span></div><div class="managed-list" id="managed-list"></div></section>
+    </section>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

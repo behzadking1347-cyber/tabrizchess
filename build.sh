@@ -4,3 +4,4 @@ rm -rf dist
 mkdir -p dist/public
 cp index.html styles.css app.js embed.html manus-routes.json dist/
 cp public/manus-routes.json dist/public/
+cp -r admin dist/admin
