@@ -12,17 +12,37 @@ function readComments() {
 }
 function saveComments(value) { localStorage.setItem(COMMENT_KEY, JSON.stringify(value)); }
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character])); }
-function formatDate(value) { return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(value)); }
-function setMessage(text, type = "info") { message.textContent = text; message.dataset.type = type; }
-function renderComments() {
-  const approved = readComments().filter((item) => item.articleId === articleId && item.status === "approved");
+function formatDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(date); }
+function setMessage(text, type = "info") { if (message) { message.textContent = text; message.dataset.type = type; } }
+function renderComments(items = readComments()) {
+  const approved = items.filter((item) => item.articleId === articleId && item.status === "approved");
   if (!approved.length) { list.innerHTML = '<p class="comments-empty">هنوز نظری برای این بخش ثبت نشده است.</p>'; return; }
   list.innerHTML = approved.map((item) => `<article class="comment-item"><div class="comment-meta"><strong>${escapeHtml(item.name)}</strong><time datetime="${escapeHtml(item.createdAt)}">${formatDate(item.createdAt)}</time></div><p>${escapeHtml(item.body).replace(/\n/g, "<br>")}</p></article>`).join("");
+}
+async function loadApprovedComments() {
+  if (!config.commentsEndpoint) { renderComments(); return; }
+  try {
+    const endpoint = new URL(config.commentsEndpoint, window.location.href);
+    endpoint.searchParams.set("articleId", articleId);
+    const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("comments fetch failed");
+    const items = await response.json();
+    renderComments(Array.isArray(items) ? items : []);
+  } catch (error) {
+    console.warn("Unable to load approved comments", error);
+    renderComments([]);
+  }
 }
 function loadTurnstile() {
   if (!config.turnstileSiteKey || !captchaBox) { if (captchaBox) captchaBox.innerHTML = '<p class="captcha-note">کپچا پس از تنظیم Site Key فعال می‌شود.</p>'; return; }
   const script = document.createElement("script"); script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; script.async = true; script.defer = true; document.head.appendChild(script);
   captchaBox.innerHTML = `<div class="cf-turnstile" data-sitekey="${escapeHtml(config.turnstileSiteKey)}" data-action="comment"></div>`;
+}
+function resetCaptcha() {
+  if (window.turnstile && captchaBox) {
+    const widget = captchaBox.querySelector(".cf-turnstile");
+    if (widget?.id) window.turnstile.reset(widget.id);
+  }
 }
 async function submitComment(event) {
   event.preventDefault();
@@ -39,14 +59,16 @@ async function submitComment(event) {
   const payload = { id: `comment-${crypto.randomUUID()}`, articleId, name, body, turnstileToken, createdAt: new Date().toISOString() };
   try {
     if (config.commentsEndpoint) {
-      const response = await fetch(config.commentsEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      if (!response.ok) throw new Error("comment endpoint failed");
+      const response = await fetch(config.commentsEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error(`comment endpoint failed: ${response.status}`);
     } else {
       const comments = readComments(); comments.unshift({ ...payload, status: "pending" }); saveComments(comments);
     }
-    localStorage.setItem(COMMENT_COOLDOWN_KEY, String(now)); form.reset(); setMessage("نظر ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.", "success");
-  } catch { setMessage("ثبت نظر انجام نشد؛ بعداً دوباره تلاش کن.", "error"); }
+    localStorage.setItem(COMMENT_COOLDOWN_KEY, String(now)); form.reset(); resetCaptcha(); setMessage("نظر ثبت شد و پس از تأیید مدیر نمایش داده می‌شود.", "success");
+  } catch (error) {
+    console.warn(error); setMessage("ثبت نظر انجام نشد؛ بعداً دوباره تلاش کن.", "error");
+  }
 }
 form?.addEventListener("submit", submitComment);
 loadTurnstile();
-renderComments();
+loadApprovedComments();

@@ -1,0 +1,21 @@
+name = "tabrizchess-comments"
+main = "comments-worker.js"
+compatibility_date = "2026-12-05"
+
+[vars]
+# Replace with the exact public origin(s), comma-separated. Do not use *.
+ALLOWED_ORIGINS = "https://YOUR_GITHUB_USERNAME.github.io"
+# Hostnames returned by Turnstile Siteverify, comma-separated.
+TURNSTILE_HOSTNAMES = "YOUR_GITHUB_USERNAME.github.io"
+
+# Set with `npx wrangler secret put IP_HASH_SALT`; never put the value here.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tabrizchess-comments"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Optional, recommended for multi-instance rate limiting.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"

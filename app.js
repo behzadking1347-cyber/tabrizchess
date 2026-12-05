@@ -25,7 +25,9 @@ const state = {
   lastMove: null,
   orientation: "w",
   busy: false,
-  hintUsed: false
+  hintUsed: false,
+  requestId: 0,
+  opponentTimer: null
 };
 
 const boardElement = document.querySelector("#chess-board");
@@ -216,17 +218,26 @@ function attemptMove(from, to, promotion) {
     return;
   }
   state.busy = true;
+  const requestId = state.requestId;
   turnLabel.textContent = "پاسخ حریف...";
-  window.setTimeout(playOpponentMove, 650);
+  if (state.opponentTimer) window.clearTimeout(state.opponentTimer);
+  state.opponentTimer = window.setTimeout(() => playOpponentMove(requestId), 650);
 }
 
-function playOpponentMove() {
+function playOpponentMove(requestId = state.requestId) {
+  if (requestId !== state.requestId || !state.puzzle || !state.game) return;
   const uci = state.puzzle.solution[state.solutionIndex];
-  const move = state.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
-  if (move) {
-    state.lastMove = move;
-    state.solutionIndex += 1;
+  let move = null;
+  try { move = state.game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch (error) { console.error("Invalid opponent puzzle move", error); }
+  if (!move) {
+    state.busy = false;
+    setStatus("ادامه این معما معتبر نبود؛ معمای دیگری را امتحان کن.", "!");
+    turnLabel.textContent = "معما متوقف شد";
+    renderBoard();
+    return;
   }
+  state.lastMove = move;
+  state.solutionIndex += 1;
   state.busy = false;
   setStatus("پاسخ حریف را دیدی؛ حالا بهترین ادامه را پیدا کن.", "✦");
   showPuzzleMeta();
@@ -235,6 +246,8 @@ function playOpponentMove() {
 
 function resetPuzzle() {
   if (!state.initialFen) return;
+  state.requestId += 1;
+  if (state.opponentTimer) { window.clearTimeout(state.opponentTimer); state.opponentTimer = null; }
   state.game = new Chess(state.initialFen);
   state.orientation = state.game.turn();
   state.solutionIndex = 0;
@@ -264,6 +277,9 @@ function showHint() {
 }
 
 async function loadPuzzle() {
+  const requestId = state.requestId + 1;
+  state.requestId = requestId;
+  if (state.opponentTimer) { window.clearTimeout(state.opponentTimer); state.opponentTimer = null; }
   state.busy = true;
   setStatus("در حال دریافت یک موقعیت تازه...", "↻");
   turnLabel.textContent = "لطفاً کمی صبر کن";
@@ -271,6 +287,7 @@ async function loadPuzzle() {
   difficultyElement.disabled = true;
   try {
     const puzzle = await fetchRandomPuzzle(difficultyElement.value);
+    if (requestId !== state.requestId) return;
     state.puzzle = puzzle;
     state.initialFen = puzzle.fen;
     state.game = new Chess(puzzle.fen);
@@ -286,6 +303,7 @@ async function loadPuzzle() {
     renderBoard();
   } catch (error) {
     console.error(error);
+    if (requestId !== state.requestId) return;
     const fallback = FALLBACK_PUZZLES[1];
     state.puzzle = fallback;
     state.initialFen = fallback.fen;
@@ -295,9 +313,11 @@ async function loadPuzzle() {
     showPuzzleMeta();
     renderBoard();
   } finally {
-    state.busy = false;
-    newPuzzleButton.disabled = false;
-    difficultyElement.disabled = false;
+    if (requestId === state.requestId) {
+      state.busy = false;
+      newPuzzleButton.disabled = false;
+      difficultyElement.disabled = false;
+    }
   }
 }
 

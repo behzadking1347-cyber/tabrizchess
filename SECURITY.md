@@ -1,31 +1,122 @@
 # برنامه امنیتی ۲۳ مرحله‌ای شطرنج تبریز
 
-این پروژه روی GitHub Pages استاتیک میزبانی می‌شود. بنابراین اقدامات سمت مرورگر قابل اجرا هستند، اما احراز هویت واقعی مدیر، ذخیره مشترک نظرات، rate limit قابل اعتماد و اعتبارسنجی CAPTCHA باید در Worker یا API انجام شوند. این فایل ادعای «امنیت مطلق» ندارد و مرزهای واقعی را مشخص می‌کند.
+این سایت frontend استاتیک و فعلاً روی GitHub Pages است. امنیت واقعی نظرات، CAPTCHA، rate limit و مدیریت مشترک فقط بعد از استقرار Worker و D1 کامل می‌شود. هیچ secret، دامنه یا شناسه حساب در این فایل حدس زده نشده است.
 
-1. فقط HTTPS: آدرس عمومی GitHub Pages با HTTPS استفاده می‌شود.
-2. حذف secret از مخزن: کلید مخفی Turnstile نباید در `comments-config.js` یا frontend قرار گیرد.
-3. CSP: صفحات اصلی meta CSP محدودکننده دارند؛ نسخه کامل آن باید به‌صورت response header روی Cloudflare اعمال شود.
-4. MIME امن: `X-Content-Type-Options: nosniff` باید در header سرور/Cloudflare تنظیم شود.
-5. جلوگیری از framing: `frame-ancestors 'none'` و `X-Frame-Options: DENY` فقط به‌صورت header قابل اتکا هستند.
-6. Referrer Policy: `strict-origin-when-cross-origin` در تنظیمات header اضافه شود.
-7. HSTS: پس از اطمینان از HTTPS همه زیر‌دامنه‌ها، HSTS روی Cloudflare فعال شود.
-8. محدودسازی منابع: script، font، connect و frame در CSP به مبدأهای لازم محدود شده‌اند.
-9. نسخه‌گذاری dependency: chess.js با نسخه مشخص `1.4.0` بارگذاری می‌شود.
-10. اعتبارسنجی حرکت: خطوط پازل دریافتی قبل از نمایش با chess.js دوباره بررسی می‌شوند.
-11. fallback معتبر: پازل‌های آفلاین با حرکت‌های قانونی و قابل اجرا نگهداری می‌شوند.
-12. خروجی‌گذاری امن: نام، متن مقاله و نظر با `escapeHtml` نمایش داده می‌شوند.
-13. ممنوعیت HTML کاربر: متن نظرات با `textContent`/escape وارد DOM می‌شود.
-14. محدودیت طول ورودی: نام و متن نظر سقف طول دارند.
-15. Honeypot ضدربات: فرم نظر فیلد نامرئی برای ربات‌های ساده دارد.
-16. Cooldown ارسال: ارسال‌های نزدیک به هم در حالت محلی رد می‌شوند.
-17. صف moderation: نظر جدید مستقیماً عمومی نمی‌شود و با وضعیت `pending` ذخیره می‌شود.
-18. تأیید مدیر: پنل دکمه تأیید، مخفی‌سازی و حذف نظر دارد.
-19. CAPTCHA واقعی: Turnstile فقط با Site Key عمومی در frontend و Siteverify سمت سرور معتبر است.
-20. اعتبارسنجی CAPTCHA: Worker باید token، hostname، action، زمان و single-use بودن را بررسی کند.
-21. rate limit سمت سرور: برای IP، شناسه ناشناس و endpoint نظر باید در Worker/KV محدودیت قرار گیرد.
-22. ذخیره امن: نظرات و session مدیر باید از localStorage به API/Database منتقل شوند؛ localStorage فعلی فقط حالت تک‌مرورگر است.
-23. پایش و پاسخ: لاگ خطا، گزارش CSP، backup، بررسی dependency و برنامه حذف/مسدودکردن محتوای سوءاستفاده‌گرانه باید در backend فعال شود.
+## وضعیت و دستور اجرای ۲۳ مرحله
 
-## وضعیت نظرات در نسخه فعلی
+### ۱) فقط HTTPS
+GitHub Pages باید با آدرس HTTPS استفاده شود. در Cloudflare نیز حالت SSL/TLS روی `Full (strict)` قرار گیرد؛ اگر دامنه سفارشی هنوز مشخص نیست، این مرحله فقط برای URL فعلی GitHub Pages بررسی می‌شود.
 
-بدون Site Key و endpoint، سایت در حالت local demo کار می‌کند: نظر در همان مرورگر به صف pending می‌رود و مدیر همان مرورگر می‌تواند آن را تأیید کند. این مدل برای انتشار عمومی امن نیست. برای فعال‌سازی واقعی، `turnstileSiteKey` را در `comments-config.js` قرار دهید، `commentsEndpoint` را به Worker تنظیم کنید و secret را فقط در secret store همان Worker بگذارید.
+### ۲) حذف secret از مخزن
+در frontend فقط `turnstileSiteKey` عمومی قرار می‌گیرد. secret واقعی را با دستور زیر در Worker ذخیره کنید و هرگز در Git commit نکنید:
+
+```bash
+npx wrangler secret put TURNSTILE_SECRET
+npx wrangler secret put ADMIN_API_TOKEN
+```
+
+### ۳) CSP
+meta CSP فعلی برای GitHub Pages وجود دارد. پس از قرارگرفتن سایت پشت Worker یا Cloudflare، CSP را به response header منتقل کنید تا `frame-ancestors` و سیاست کامل قابل اتکا باشد. منبع‌های لازم فعلی شامل self، jsDelivr، Lichess، Google Fonts و Turnstile هستند؛ هر منبع جدید باید آگاهانه افزوده شود.
+
+### ۴) MIME امن
+در Cloudflare Worker جلوی پاسخ HTML/API این header را بگذارید:
+
+```http
+X-Content-Type-Options: nosniff
+```
+
+برای GitHub Pages خالص، تنظیم response header کامل در اختیار repository نیست؛ بنابراین این مرحله به proxy یا Cloudflare Rules نیاز دارد.
+
+### ۵) جلوگیری از framing
+در header لایه proxy تنظیم کنید:
+
+```http
+Content-Security-Policy: frame-ancestors 'none';
+X-Frame-Options: DENY
+```
+
+اگر Preview داخل iframe توسعه استفاده می‌شود، `X-Frame-Options: DENY` را روی Preview فعال نکنید؛ این محدودیت برای انتشار عمومی است.
+
+### ۶) Referrer Policy
+در Cloudflare Transform Rule یا Worker اضافه کنید:
+
+```http
+Referrer-Policy: strict-origin-when-cross-origin
+```
+
+### ۷) HSTS
+فقط پس از اطمینان از HTTPS تمام زیر‌دامنه‌ها، HSTS را در Cloudflare فعال کنید. قبل از انتخاب `includeSubDomains` و `preload` همه زیر‌دامنه‌ها را بررسی کنید؛ فعال‌سازی شتاب‌زده می‌تواند دسترسی HTTP به زیر‌دامنه‌ای را قطع کند.
+
+### ۸) محدودسازی منابع
+`script-src`، `connect-src`، `font-src` و `frame-src` را فقط به مبدأهای لازم محدود کنید. برای endpoint Worker، origin واقعی Worker را به `connect-src` اضافه کنید. wildcard نگذارید.
+
+### ۹) نسخه‌گذاری dependency
+نسخه `chess.js@1.4.0` ثابت شده است. هر به‌روزرسانی باید با changelog، بررسی مجوز و تست حرکت‌های قانونی انجام شود. Stockfish محلی نیز باید همراه مجوز GPL خود باقی بماند.
+
+### ۱۰) اعتبارسنجی حرکت
+هر خط Lichess قبل از نمایش از FEN با `chess.js` اجرا می‌شود. حرکت UI نیز ابتدا با `game.move()` بررسی می‌شود و سپس UCI مورد انتظار مقایسه می‌گردد؛ حرکت نادرست undo می‌شود.
+
+### ۱۱) fallback معتبر
+fallbackها در `app.js` با خطوط قانونی نگهداری می‌شوند. هنگام تغییر هر fallback، آن را با نسخه pin شده chess.js و یک اجرای کامل از FEN تا انتهای solution بررسی کنید.
+
+### ۱۲) خروجی‌گذاری امن
+نام و متن نظر با `escapeHtml` نمایش داده می‌شوند و تاریخ قبل از استفاده اعتبارسنجی می‌شود. هر داده جدید backend نیز باید قبل از قرارگرفتن در HTML همین مسیر را طی کند.
+
+### ۱۳) ممنوعیت HTML کاربر
+متن نظر با `textContent`/escape وارد DOM می‌شود. هرگز از `innerHTML` برای متن خام کاربر استفاده نکنید؛ templateهای فعلی فقط بعد از escape شدن مقدارها ساخته می‌شوند.
+
+### ۱۴) محدودیت طول ورودی
+frontend و Worker هر دو سقف دارند: نام ۶۰، متن ۱۲۰۰ و شناسه مقاله ۸۰ کاراکتر. Worker محدودیت را دوباره اعمال می‌کند چون frontend قابل دورزدن است.
+
+### ۱۵) Honeypot ضدربات
+فیلد `website` برای ربات‌های ساده مخفی است. Worker نیز پرشدن آن را رد می‌کند. این روش CAPTCHA نیست و جای Turnstile یا rate limit را نمی‌گیرد.
+
+### ۱۶) Cooldown ارسال
+frontend بین دو ارسال ۳۰ ثانیه فاصله می‌گذارد. Worker علاوه بر آن، با KV اختیاری یا fallback حافظه‌ای، حداکثر ۵ درخواست در دقیقه برای IP را می‌پذیرد. برای چند instance، KV را به‌صورت واقعی bind کنید؛ fallback حافظه‌ای تضمین سراسری ندارد.
+
+### ۱۷) صف moderation
+POST عمومی هیچ‌گاه `approved` نمی‌نویسد و رکورد D1 را با status=`pending` ذخیره می‌کند. GET عمومی فقط رکوردهای approved را برمی‌گرداند.
+
+### ۱۸) تأیید مدیر
+پنل قدیمی localStorage برای demo محلی است و برای مدیریت عمومی قابل اعتماد نیست. Worker endpoint `/api/admin/comments` با `ADMIN_API_TOKEN` عملیات approve، reject و delete را انجام می‌دهد. UI مدیریت باید بعداً به همین backend احراز‌شده یا Cloudflare Access متصل شود.
+
+### ۱۹) CAPTCHA واقعی
+Site Key در frontend و secret در Worker است. Worker به Siteverify درخواست می‌فرستد. بدون پاسخ موفق Siteverify، نظر وارد D1 نمی‌شود.
+
+### ۲۰) بررسی کامل CAPTCHA
+Worker این موارد را بررسی می‌کند: وجود و طول token، `success`، action برابر `comment`، hostname در فهرست `TURNSTILE_HOSTNAMES` و زمان challenge حداکثر پنج دقیقه. Turnstile token ذاتاً single-use است و token تکراری باید رد شود.
+
+### ۲۱) rate limit سمت سرور
+محدودیت واقعی باید در KV، Durable Object یا قابلیت Rate Limiting کلادفلر اعمال شود. اسکفولد حاضر binding اختیاری `RATE_LIMIT` دارد. اگر چند instance مهم است، KV را بسازید و شناسه آن را در `wrangler.toml` قرار دهید.
+
+### ۲۲) ذخیره امن و مشترک
+D1 محل مشترک نظرات است. IP خام ذخیره نمی‌شود و Worker hash یک‌طرفه آن را با `IP_HASH_SALT` ثبت می‌کند؛ salt را نیز secret کنید:
+
+```bash
+npx wrangler secret put IP_HASH_SALT
+```
+
+localStorage فقط fallback تک‌مرورگر است و برای داده عمومی محسوب نمی‌شود.
+
+### ۲۳) پایش و پاسخ
+لاگ‌های Worker را با `npx wrangler tail` بررسی کنید. برای D1 backup/export دوره‌ای، بررسی dependency، گزارش CSP و فرایند حذف نظر سوءاستفاده‌گر برنامه داشته باشید. خطاهای داخلی به کاربر پیام عمومی می‌دهند و جزئیات فقط در log ثبت می‌شود.
+
+## راه‌اندازی D1 و Worker
+
+```bash
+cd worker
+cp wrangler.toml.example wrangler.toml
+npx wrangler d1 create tabrizchess-comments
+# database_id واقعی را در wrangler.toml بنویسید
+npx wrangler d1 execute tabrizchess-comments --remote --file=schema.sql
+npx wrangler secret put TURNSTILE_SECRET
+npx wrangler secret put ADMIN_API_TOKEN
+npx wrangler secret put IP_HASH_SALT
+npx wrangler deploy
+```
+
+پس از deploy، در `comments-config.js` فقط `turnstileSiteKey` عمومی و `commentsEndpoint` مانند `https://WORKER_HOST/api/comments` قرار می‌گیرد. origin واقعی GitHub Pages یا دامنه سفارشی باید دقیقاً در `ALLOWED_ORIGINS` تنظیم شود؛ دامنه‌ای را حدس نزنید.
+
+## تفاوت local demo و backend واقعی
+
+در local demo، نظر در کلید `tabrizchess:comments:v1` همان مرورگر و با وضعیت pending ذخیره می‌شود؛ بازدیدکننده دیگر آن را نمی‌بیند. در backend واقعی، Worker Turnstile را اعتبارسنجی می‌کند، D1 نظر pending را بین همه بازدیدکنندگان نگه می‌دارد و فقط approved را public می‌کند.
