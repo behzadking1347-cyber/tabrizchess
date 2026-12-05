@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="description" content="تحلیل شطرنج با انجین Stockfish در شطرنج تبریز." />
+  <title>تحلیل انجین | شطرنج تبریز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols+2&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" /><link rel="stylesheet" href="analysis.css" />
+</head>
+<body class="analysis-page">
+  <div class="analysis-wave wave-one"></div><div class="analysis-wave wave-two"></div><div class="analysis-wave wave-three"></div>
+  <header class="site-header"><div class="shell nav-shell"><a class="brand" href="./"><span class="brand-mark">♞</span><span class="brand-copy"><strong>شطرنج تبریز</strong><small>استاد غنی افشرد</small></span></a><nav class="main-nav" aria-label="ناوبری اصلی"><a href="./">خانه</a><a class="active" href="analysis.html">تحلیل انجین</a><a href="./#puzzle">معمای روز</a><a href="admin/">ورود مدیر</a></nav><span class="engine-badge"><i></i> Stockfish 19</span></div></header>
+  <main class="analysis-shell shell">
+    <div class="analysis-heading"><div><span class="eyebrow">آزمایشگاه تحلیل شطرنج</span><h1>پوزیسیونت را<br /><em>عمیق‌تر ببین.</em></h1><p>مهره‌ها را حرکت بده یا FEN وارد کن؛ انجین Stockfish در مرورگر، ارزیابی و بهترین ادامه‌ها را محاسبه می‌کند.</p></div><div class="analysis-orbit" aria-hidden="true"><span>♞</span></div></div>
+    <section class="analysis-layout">
+      <div class="analysis-board-panel"><div class="analysis-toolbar"><button id="new-position" type="button">شروع جدید</button><button id="undo-move" type="button">↶ برگشت</button><button id="redo-move" type="button">↷ جلو</button><button id="flip-board" type="button">⇄ چرخش صفحه</button></div><div class="analysis-board-wrap"><div class="analysis-coordinates top-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div><div class="analysis-row-labels"><span>۸</span><span>۷</span><span>۶</span><span>۵</span><span>۴</span><span>۳</span><span>۲</span><span>۱</span></div><div class="analysis-board" id="analysis-board" aria-label="صفحه تحلیل شطرنج"></div></div><div class="analysis-board-footer"><span id="position-status">آماده تحلیل</span><span id="move-counter">حرکت ۱</span></div></div>
+      <aside class="engine-panel"><div class="engine-panel-head"><div><span class="eyebrow">تحلیل زنده</span><h2>Stockfish</h2></div><span class="engine-state" id="engine-state"><i></i> آماده‌سازی</span></div><div class="eval-meter"><div class="eval-fill" id="eval-fill"></div><span class="eval-zero"></span><strong id="eval-label">—</strong></div><div class="engine-summary"><div><span>عمق</span><strong id="depth-label">—</strong></div><div><span>ارزیابی</span><strong id="score-label">—</strong></div><div><span>نوبت</span><strong id="side-label">سفید</strong></div></div><div class="best-line"><div class="line-heading"><span>بهترین ادامه</span><span id="nodes-label">—</span></div><p id="pv-line">برای شروع تحلیل، دکمه تحلیل را بزن.</p></div><div class="engine-controls"><label for="depth-select">عمق تحلیل</label><select id="depth-select"><option value="10">سریع · ۱۰</option><option value="14" selected>متعادل · ۱۴</option><option value="18">عمیق · ۱۸</option></select><button class="analyze-button" id="analyze-button" type="button"><span>✦</span> شروع تحلیل</button><button class="stop-button" id="stop-button" type="button" disabled>توقف محاسبه</button></div><div class="fen-tools"><label for="fen-input">FEN پوزیسیون</label><div class="fen-row"><input id="fen-input" spellcheck="false" value="startpos" /><button id="load-fen" type="button">بارگذاری</button></div></div><p class="engine-note">Stockfish 19 Lite Single-threaded · اجرای محلی در مرورگر · بدون ارسال پوزیسیون به سرور</p></aside>
+    </section>
+    <section class="analysis-tips"><div><span class="tip-number">۰۱</span><strong>اول خودت حساب کن</strong><p>پیش از دیدن خط انجین، تهدیدها و کاندیداها را پیدا کن.</p></div><div><span class="tip-number">۰۲</span><strong>عدد، حکم نهایی نیست</strong><p>ارزیابی را کنار ساختار پیاده و برنامه بازی بخوان.</p></div><div><span class="tip-number">۰۳</span><strong>حرکت را آزمایش کن</strong><p>با چرخاندن صفحه، شاخه‌های مختلف را مقایسه کن.</p></div></section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><div><strong>شطرنج تبریز | استاد غنی افشرد</strong><span>تحلیل تعاملی با Stockfish</span></div><div class="footer-links"><a href="./">خانه</a><a href="./#puzzle">معمای روز</a><a href="admin/">ورود مدیر</a></div><span class="copyright">© شطرنج تبریز</span></div></footer>
+  <script type="module" src="analysis.js"></script>
+</body>
+</html>
