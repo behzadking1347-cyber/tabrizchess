@@ -22,6 +22,7 @@ const state = {
   selectedSquare: null,
   selectedMoves: [],
   lastMove: null,
+  orientation: "w",
   busy: false,
   hintUsed: false
 };
@@ -94,12 +95,23 @@ function squareName(file, rankIndex) {
   return `${String.fromCharCode(97 + file)}${8 - rankIndex}`;
 }
 
+function updateBoardCoordinates() {
+  const files = state.orientation === "w" ? ["a", "b", "c", "d", "e", "f", "g", "h"] : ["h", "g", "f", "e", "d", "c", "b", "a"];
+  const ranks = state.orientation === "w" ? ["۸", "۷", "۶", "۵", "۴", "۳", "۲", "۱"] : ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸"];
+  document.querySelector(".top-coordinates").innerHTML = files.map((file) => `<span>${file}</span>`).join("");
+  document.querySelector(".board-row-labels").innerHTML = ranks.map((rank) => `<span>${rank}</span>`).join("");
+}
+
 function renderBoard() {
   if (!state.game) return;
   boardElement.innerHTML = "";
   const board = state.game.board();
-  board.forEach((row, rowIndex) => {
-    row.forEach((piece, fileIndex) => {
+  const flipped = state.orientation === "b";
+  const rowIndices = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const fileIndices = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+  rowIndices.forEach((rowIndex) => {
+    fileIndices.forEach((fileIndex) => {
+      const piece = board[rowIndex][fileIndex];
       const square = squareName(fileIndex, rowIndex);
       const button = document.createElement("button");
       const isLight = (fileIndex + rowIndex) % 2 === 0;
@@ -121,6 +133,7 @@ function renderBoard() {
       boardElement.appendChild(button);
     });
   });
+  updateBoardCoordinates();
 }
 
 function showPuzzleMeta() {
@@ -214,6 +227,7 @@ function playOpponentMove() {
 function resetPuzzle() {
   if (!state.initialFen) return;
   state.game = new Chess(state.initialFen);
+  state.orientation = state.game.turn();
   state.solutionIndex = 0;
   state.selectedSquare = null;
   state.selectedMoves = [];
@@ -251,6 +265,7 @@ async function loadPuzzle() {
     state.puzzle = puzzle;
     state.initialFen = puzzle.fen;
     state.game = new Chess(puzzle.fen);
+    state.orientation = state.game.turn();
     state.solutionIndex = 0;
     state.selectedSquare = null;
     state.selectedMoves = [];
@@ -266,6 +281,7 @@ async function loadPuzzle() {
     state.puzzle = fallback;
     state.initialFen = fallback.fen;
     state.game = new Chess(fallback.fen);
+    state.orientation = state.game.turn();
     setStatus("از معماهای ذخیره‌شده استفاده شد.", "!");
     showPuzzleMeta();
     renderBoard();
